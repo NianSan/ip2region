@@ -2,11 +2,11 @@ import ipaddress
 from pathlib import Path
 
 SRC = Path("ipv4_source.txt")
-DST = Path("ipv4_full.txt")
+DST = Path("/tmp/ipv4_full.txt")
 GAP_REGION = "0"
 
 segments = []
-for raw in SRC.read_text(encoding="utf-8").splitlines():
+for raw in SRC.read_text(encoding="utf-8-sig").splitlines():
     line = raw.strip()
     if not line or line.startswith("#"):
         continue
@@ -36,4 +36,4 @@ lines = [
     for s, e, r in filled
 ]
 DST.write_text("\n".join(lines) + "\n", encoding="utf-8")
-print(f"相邻接通完成：原始 {len(segments)} 段 -> 输出 {len(filled)} 段")
+print(f"相邻接通完成：原始 {len(segments)} 段 -> 输出 {len(filled)} 段 -> {DST}")
