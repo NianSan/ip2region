@@ -1,4 +1,3 @@
-:globe_with_meridians: [中文简体](README_zh.md) | [English](README.md)
 
 # ip2region xdb python 生成实现
 
