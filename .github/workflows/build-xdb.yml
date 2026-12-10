@@ -44,6 +44,7 @@ jobs:
             echo "No changes to commit"
           else
             git commit -m "chore(xdb): update ${DST} [skip ci]"
+            git stash push --include-untracked -m "temp-build-artifacts"
             git pull --rebase origin "${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
