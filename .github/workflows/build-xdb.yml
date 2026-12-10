@@ -4,9 +4,6 @@ on:
   push:
     paths:
       - "ipv4_source.txt"
-      - "fill_gaps.py"
-      - "main.py"
-      - "xdb/**"
   workflow_dispatch: {}
 
 permissions:
