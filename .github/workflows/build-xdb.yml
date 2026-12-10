@@ -17,13 +17,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-
+          
       - name: Fill IP gaps
         run: python ./fill_gaps.py
 
@@ -35,7 +35,7 @@ jobs:
           python ./main.py gen --src=./ipv4_full.txt --dst="./${DST}"
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ip2region-xdb-latest
           path: ${{ env.DST }}
