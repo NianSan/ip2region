@@ -10,7 +10,7 @@ on:
   workflow_dispatch: {}
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -18,12 +18,14 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-          
+
       - name: Fill IP gaps
         run: python ./fill_gaps.py
 
@@ -33,6 +35,19 @@ jobs:
           DST="ip2region_v4_${TS}.xdb"
           echo "DST=$DST" >> "$GITHUB_ENV"
           python ./main.py gen --src=./ipv4_full.txt --dst="./${DST}"
+
+      - name: Commit xdb to repository root
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "${DST}"
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore(xdb): add ${DST} [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
