@@ -29,10 +29,9 @@ jobs:
       - name: Fill IP gaps
         run: python ./fill_gaps.py
 
-      - name: Build timestamped xdb
+      - name: Build xdb
         run: |
-          TS=$(date -u +"%Y%m%d_%H%M%S")
-          DST="ip2region_v4_${TS}.xdb"
+          DST="ip2region_v4.xdb"
           echo "DST=$DST" >> "$GITHUB_ENV"
           python ./main.py gen --src=./ipv4_full.txt --dst="./${DST}"
 
@@ -44,7 +43,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "chore(xdb): add ${DST} [skip ci]"
+            git commit -m "chore(xdb): update ${DST} [skip ci]"
             git pull --rebase origin "${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
