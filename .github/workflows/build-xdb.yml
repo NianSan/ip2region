@@ -1,0 +1,42 @@
+name: Build ip2region xdb
+
+on:
+  push:
+    paths:
+      - "ipv4_source.txt"
+      - "fill_gaps.py"
+      - "main.py"
+      - "xdb/**"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fill IP gaps
+        run: python ./fill_gaps.py
+
+      - name: Build timestamped xdb
+        run: |
+          TS=$(date -u +"%Y%m%d_%H%M%S")
+          DST="ip2region_v4_${TS}.xdb"
+          echo "DST=$DST" >> "$GITHUB_ENV"
+          python ./main.py gen --src=./ipv4_full.txt --dst="./${DST}" >/dev/null
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ip2region-xdb-latest
+          path: ${{ env.DST }}
+          retention-days: 1
