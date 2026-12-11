@@ -1,39 +1,18 @@
+# ip2region (IPv4 xdb 自动构建)
 
-# ip2region xdb python 生成实现
+基于 `ip2region` Python xdb v2.0 生成器，用于维护自定义 IPv4 归属地数据并自动构建二进制数据库文件 `ip2region_v4.xda`。
 
+## 目录说明
 
-# cli 命令
+- `ipv4_source.txt`：IPv4 源数据文件，每行格式为 `start_ip|end_ip|region`（支持 `#` 注释与空行）。
+- `fill_gaps.py`：校验源数据格式、检查网段重叠，并将首尾及中间未覆盖区间以 `0` 补全为连续 IPv4 段。
+- `[invalid URL]` & `xdb/`：xdb v2.0 二进制数据库生成入口与核心实现（默认采用 `VectorIndex` 策略）。
+- `.github/workflows/build-xdb.yml`：GitHub Actions 工作流，当 `ipv4_source.txt` 更新推送或手动触发时，自动生成并提交 `ip2region_v4.xda` 到仓库根目录。
+- `ip2region_v4.xda`：自动构建生成的最终二进制数据库文件。
 
-```
-# 切换到python maker 根目录
-> python main.py
-ip2region xdb maker
-main.py [command] [command options]
-Command:
-  gen      generate the binary db file
-```
+## 本地使用
 
-# `xdb` 数据生成
-
-通过 `python main.py gen` 命令生成 xdb 二进制文件:
-```
-➜  python git:(v2.0_xdb) ✗ python main.py gen
-main.py gen [command options]
-options:
- --src string    source ip text file path
- --dst string    destination binary xdb file path
-```
-
-例如，使用默认的 data/ipv4_source.txt 作为源数据，生成一个 ip2region_v4.xdb 到当前目录：
-```
-➜  python git:(v2.0_xdb) ✗ python main.py gen --src=../../data/ipv4_source.txt --dst=./ip2region_v4.xdb
-# 会看到一堆输出，最终会看到类似如下输出表示运行结束
-...
-2022-07-13 19:58:00,540-root-238-INFO - write done, dataBlocks: 13804, indexBlocks: (683591, 720221), indexPtr: (982904, 11065984)
-2022-07-13 19:58:00,540-root-63-INFO - Done, elapsed: 3m3s
-```
-
-
-# `xdb` 数据查询 和 bench 测试
-
-基于xdb 格式的查询功能和测试见 ip2region [binding](../../binding)
+1. 校验并补全 IPv4 源数据：
+   ```bash
+   python fill_gaps.py
+   # 或指定路径：python fill_gaps.py --src ipv4_source.txt --dst /tmp/ipv4_full.txt
