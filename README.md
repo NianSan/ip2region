@@ -20,5 +20,5 @@
 
 2. 生成二进制数据库文件：
    ```bash
-   python [invalid URL] gen --src=/tmp/ipv4_full.txt --dst=./ip2region_v4.xda
+   python main.py gen --src=/tmp/ipv4_full.txt --dst=./ip2region_v4.xda
    ```
