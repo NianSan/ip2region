@@ -16,3 +16,6 @@
    ```bash
    python fill_gaps.py
    # 或指定路径：python fill_gaps.py --src ipv4_source.txt --dst /tmp/ipv4_full.txt
+2. 生成二进制数据库文件：
+   ```bash
+   python [invalid URL] gen --src=/tmp/ipv4_full.txt --dst=./ip2region_v4.xda
