@@ -6,6 +6,10 @@ on:
       - "ipv4_source.txt"
   workflow_dispatch: {}
 
+concurrency:
+  group: build-xdb-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
@@ -36,11 +40,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f "${DST}"
-          if git diff --cached --quiet; then
+          if git diff --quiet -- "${DST}" && [ -z "$(git status --porcelain -- "${DST}")" ]; then
             echo "No changes to commit"
           else
-            git commit -m "chore(xdb): update ${DST} [skip ci]"
             git fetch origin "${GITHUB_REF_NAME}"
             git reset --soft "origin/${GITHUB_REF_NAME}"
             git add -f "${DST}"
